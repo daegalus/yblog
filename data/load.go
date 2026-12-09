@@ -210,7 +210,7 @@ func (gen *Generator) CompileMarkdown() (err error) {
 			gen.CompileMarkdownFile(file, contentPathTIL, "til", md)
 		}
 		tilIndexHTML := gen.generateTILIndex()
-		gen.Output.MkdirAll("til", fs.ModeDir)
+		gen.Output.MkdirAll("til", 0o755)
 		afero.WriteFile(gen.Output, "til/index.html", []byte(tilIndexHTML), fs.ModePerm)
 	}
 
@@ -288,19 +288,19 @@ func (gen *Generator) CompileMarkdown() (err error) {
 
 		// Generate gallery index and album pages
 		galleryIndexHTML := gen.generateGalleryIndex()
-		gen.Output.MkdirAll("gallery", fs.ModeDir)
+		gen.Output.MkdirAll("gallery", 0o755)
 		afero.WriteFile(gen.Output, "gallery/index.html", []byte(galleryIndexHTML), fs.ModePerm)
 
 		for _, album := range gen.Albums {
 			albumHTML := gen.generateAlbumPage(album)
-			gen.Output.MkdirAll(filepath.Join("gallery", album.Slug), fs.ModeDir)
+			gen.Output.MkdirAll(filepath.Join("gallery", album.Slug), 0o755)
 			afero.WriteFile(gen.Output, fmt.Sprintf("gallery/%s/index.html", album.Slug), []byte(albumHTML), fs.ModePerm)
 		}
 	}
 
 	// Generate tags page
 	tagsPageHTML := gen.generateTagsPage()
-	gen.Output.MkdirAll("tags", fs.ModeDir)
+	gen.Output.MkdirAll("tags", 0o755)
 	afero.WriteFile(gen.Output, "tags/index.html", []byte(tagsPageHTML), fs.ModePerm)
 
 	// Generate individual tag pages
@@ -316,7 +316,7 @@ func (gen *Generator) CompileMarkdown() (err error) {
 	}
 	for tag := range allTagsSet {
 		tagListHTML := gen.generateTagList(tag)
-		gen.Output.MkdirAll(fmt.Sprintf("tags/%s", tag), fs.ModeDir)
+		gen.Output.MkdirAll(fmt.Sprintf("tags/%s", tag), 0o755)
 		afero.WriteFile(gen.Output, fmt.Sprintf("tags/%s/index.html", tag), []byte(tagListHTML), fs.ModePerm)
 	}
 
@@ -370,7 +370,7 @@ func (gen *Generator) copyStaticPassthrough() {
 			return err
 		}
 
-		gen.Output.MkdirAll(filepath.Dir(relPath), fs.ModeDir)
+		gen.Output.MkdirAll(filepath.Dir(relPath), 0o755)
 		return afero.WriteFile(gen.Output, relPath, fileData, fs.ModePerm)
 	})
 	if err != nil {
@@ -501,7 +501,7 @@ func (gen *Generator) CompileMarkdownFilePage(file fs.DirEntry, contentPath stri
 	gen.Pages[frontmatter.Slug] = &page
 
 	htmlOut := gen.generatePage(&page)
-	gen.Output.MkdirAll(frontmatter.Slug, fs.ModeDir)
+	gen.Output.MkdirAll(frontmatter.Slug, 0o755)
 	afero.WriteFile(gen.Output, fmt.Sprintf("%s/index.html", frontmatter.Slug), []byte(htmlOut), fs.ModePerm)
 }
 
@@ -570,7 +570,7 @@ func (gen *Generator) kbSpecific(frontmatter utils.FrontMatter, content []byte, 
 		afero.WriteFile(gen.Output, "index.html", []byte(htmlOut), fs.ModePerm)
 	} else {
 		htmlOut = gen.generateKB(kb)
-		gen.Output.MkdirAll(filepath.Join("kb", kbPath), fs.ModeDir)
+		gen.Output.MkdirAll(filepath.Join("kb", kbPath), 0o755)
 		afero.WriteFile(gen.Output, fmt.Sprintf("kb/%s/index.html", kbPath), []byte(htmlOut), fs.ModePerm)
 	}
 
