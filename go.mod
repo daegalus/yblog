@@ -44,7 +44,7 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/adrg/frontmatter v0.2.0
 	github.com/alecthomas/chroma/v2 v2.2.0
-	github.com/alecthomas/chroma/v3 v3.1.0
+	github.com/alecthomas/chroma/v3 v3.1.1
 	github.com/alecthomas/kong v1.17.0
 	github.com/caarlos0/log v0.6.3
 	github.com/daegalus/feeds v1.3.3
