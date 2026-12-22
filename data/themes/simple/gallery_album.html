@@ -13,12 +13,17 @@
             </span>
             <p><a href="/gallery">← Back to Gallery</a></p>
             <div class="album-images e-content">
-                {{ range .SingleAlbum.Images }}
+                {{ range $i, $img := .SingleAlbum.Images }}
                 <figure class="album-image">
-                    <a href="/gallery/{{$.SingleAlbum.Slug}}/images/{{.}}" target="_blank">
-                        <img src="/gallery/{{$.SingleAlbum.Slug}}/images/{{.}}" alt="{{.}}" loading="lazy" class="u-photo">
+                    <a href="#lightbox-{{$i}}">
+                        <img src="/gallery/{{$.SingleAlbum.Slug}}/images/{{$img}}" alt="{{$img}}" loading="lazy" class="u-photo">
                     </a>
                 </figure>
+                <!-- CSS-only lightbox overlay -->
+                <div class="lightbox" id="lightbox-{{$i}}">
+                    <a href="#" class="lightbox-close"></a>
+                    <img src="/gallery/{{$.SingleAlbum.Slug}}/images/{{$img}}" alt="{{$img}}">
+                </div>
                 {{ end }}
             </div>
         </div>

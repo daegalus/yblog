@@ -175,6 +175,7 @@ func (s *Serve) Run(ctx *Context) error {
 	e.Use(middleware.Gzip())
 	handlrs := handlers.NewHandlers(config, site)
 
+	// --- Explicit routes first ---
 	e.GET("", handlrs.IndexHandler)
 	e.GET("/", handlrs.IndexHandler)
 	e.GET("/blog", handlrs.BlogIndexHandler)
@@ -182,10 +183,19 @@ func (s *Serve) Run(ctx *Context) error {
 	e.GET("/feed_:name", handlrs.SpecificFeedHandler)
 	e.GET("/index.xml", handlrs.FeedHandler)
 	e.GET("/posts/:post", handlrs.PostHandler)
-	e.GET("/:post", handlrs.PostHandler)
+
+	// TIL index
+	e.GET("/til", handlrs.TILHandler)
+
+	// Tags index + individual tag pages
+	e.GET("/tags", handlrs.TagsHandler)
 	e.GET("/tags/:tag", handlrs.TagsHandler)
+
+	// KB
 	e.GET("/kb", handlrs.KBIndexHandler)
 	e.GET("/kb/*", handlrs.KBHandler)
+
+	// Historical
 	e.GET("/historical/*", func(c *echo.Context) error {
 		filePath := c.Param("*")
 		if filePath == "" {
@@ -193,8 +203,23 @@ func (s *Serve) Run(ctx *Context) error {
 		}
 		return handlrs.ServeFile(c, fmt.Sprintf("historical/%s", filePath))
 	})
+
+	// Gallery (serve both album pages AND static files like images)
 	e.GET("/gallery", handlrs.GalleryIndexHandler)
-	e.GET("/gallery/*", handlrs.GalleryHandler)
+	e.GET("/gallery/*", func(c *echo.Context) error {
+		pagePath := c.Param("*")
+		if pagePath == "" {
+			return handlrs.GalleryIndexHandler(c)
+		}
+		// If the path looks like a file (has an extension), serve it directly
+		if strings.Contains(filepath.Base(pagePath), ".") {
+			return handlrs.ServeFile(c, fmt.Sprintf("gallery/%s", pagePath))
+		}
+		// Otherwise serve the album index page
+		return handlrs.ServeFile(c, fmt.Sprintf("gallery/%s/index.html", strings.TrimSuffix(pagePath, "/")))
+	})
+
+	// Images
 	e.GET("/images/*", func(c *echo.Context) error {
 		filePath := c.Param("*")
 		if filePath == "" {
@@ -202,6 +227,8 @@ func (s *Serve) Run(ctx *Context) error {
 		}
 		return handlrs.ServeFile(c, fmt.Sprintf("images/%s", filePath))
 	})
+
+	// Static files
 	e.GET("/favicon.ico", func(c *echo.Context) error {
 		return handlrs.ServeFile(c, "favicon.ico")
 	})
@@ -229,6 +256,9 @@ func (s *Serve) Run(ctx *Context) error {
 			}
 		}
 	}
+
+	// --- Catch-all for standalone pages and legacy post redirects (MUST be last) ---
+	e.GET("/:post", handlrs.PostHandler)
 
 	if err := e.Start(":8080"); err != nil {
 		log.WithError(err).Fatal("Failed to start server")
